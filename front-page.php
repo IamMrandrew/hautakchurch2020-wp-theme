@@ -65,51 +65,61 @@ get_header();
                 </div>
             </div>
         </section>
-        <?php 
+        <?php
             $eventsQuery = new WP_Query( array(
-                'post_type'  => 'events',
-                'post_status'       => 'publish',
-                'orderby'           => 'date',
-                'order'             => 'DESC',
-                'posts_per_page' => 1
+                'post_type'      => 'events',
+                'post_status'    => 'publish',
+                'orderby'        => 'date',
+                'order'          => 'DESC',
+                'posts_per_page' => 8,
+                'no_found_rows'  => true,
             ) );
 
-            if ($eventsQuery->have_posts()) :
-                while ($eventsQuery->have_posts()):
-                    $eventsQuery->the_post();
+            if ( $eventsQuery->have_posts() ) :
         ?>
-
         <div id="jumbotron-event"></div>
-        <section class="jumbotron-event">
+        <section class="jumbotron-event events-carousel" aria-labelledby="latest-events-heading">
             <div class="container">
-            <div class="col-lg-7">
-                    <div class="img-wrapper">
-                        <img src="<?php echo get_the_post_thumbnail_url() ?>" alt="leaflet">
-                    </div>
-            </div>
-                <div class="col-lg-5">
-                    <div class="text-wrapper">
-                        <h3>最新活動</h3>
-                        <a href="<?php echo the_permalink()?>">
-                            <h4><?php the_title(); ?></h4>
-                            <p class="time">
-                                <i class="far fa-calendar-alt"></i>
-                                <?php echo get_post_meta(get_the_ID(), '_time_value_key', true) ?>
-                            </p>
-                            <p class="location">
-                                <i class="fas fa-map-marker-alt"></i>
-                                <?php echo get_post_meta(get_the_ID(), '_location_value_key', true) ?>
-                            </p>
-                        </a>
-                        <a class="btn" href="<?php echo get_post_type_archive_link( 'events') ?>">瀏覽更多活動 <i class="fas fa-arrow-circle-right"></i></a>
+                <div class="events-heading">
+                    <h3 id="latest-events-heading">最新活動</h3>
+                    <div class="events-controls" hidden>
+                        <button type="button" class="glider-prev events-prev" aria-label="上一個活動" aria-controls="latest-events-track"><svg class="events-arrow-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- Font Awesome Free 5.15.4 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) --><path d="M256 504C119 504 8 393 8 256S119 8 256 8s248 111 248 248-111 248-248 248zM142.1 273l135.5 135.5c9.4 9.4 24.6 9.4 33.9 0l17-17c9.4-9.4 9.4-24.6 0-33.9L226.9 256l101.6-101.6c9.4-9.4 9.4-24.6 0-33.9l-17-17c-9.4-9.4-24.6-9.4-33.9 0L142.1 239c-9.4 9.4-9.4 24.6 0 34z"/></svg></button>
+                        <button type="button" class="glider-next events-next" aria-label="下一個活動" aria-controls="latest-events-track"><svg class="events-arrow-icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- Font Awesome Free 5.15.4 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) --><path d="M256 8c137 0 248 111 248 248S393 504 256 504 8 393 8 256 119 8 256 8zm113.9 231L234.4 103.5c-9.4-9.4-24.6-9.4-33.9 0l-17 17c-9.4 9.4-9.4 24.6 0 33.9L285.1 256 183.5 357.6c-9.4 9.4-9.4 24.6 0 33.9l17 17c9.4 9.4 24.6 9.4 33.9 0L369.9 273c9.4-9.4 9.4-24.6 0-34z"/></svg></button>
                     </div>
                 </div>
+                <ul id="latest-events-track" class="events-track" tabindex="0" aria-label="最新活動海報，可左右捲動">
+                    <?php while ( $eventsQuery->have_posts() ) : $eventsQuery->the_post(); ?>
+                    <li class="event-card">
+                        <a class="event-card-link" href="<?php the_permalink(); ?>">
+                            <div class="event-poster">
+                                <?php if ( has_post_thumbnail() ) : ?>
+                                    <?php the_post_thumbnail( 'full', array( 'class' => 'event-poster-image', 'alt' => '', 'loading' => 'lazy' ) ); ?>
+                                <?php else : ?>
+                                    <span class="event-poster-placeholder">活動詳情</span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="event-details">
+                                <h4><?php the_title(); ?></h4>
+                                <?php $event_time = get_post_meta( get_the_ID(), '_time_value_key', true ); ?>
+                                <?php if ( $event_time ) : ?>
+                                    <p class="time"><span>日期：</span><?php echo esc_html( $event_time ); ?></p>
+                                <?php endif; ?>
+                                <?php $event_location = get_post_meta( get_the_ID(), '_location_value_key', true ); ?>
+                                <?php if ( $event_location ) : ?>
+                                    <p class="location"><span>地點：</span><?php echo esc_html( $event_location ); ?></p>
+                                <?php endif; ?>
+                                <span class="event-details-link">查看活動詳情 <span aria-hidden="true">&#8594;</span></span>
+                            </div>
+                        </a>
+                    </li>
+                    <?php endwhile; ?>
+                </ul>
+                <a class="btn events-more" href="<?php echo esc_url( get_post_type_archive_link( 'events' ) ); ?>">瀏覽更多活動 <i class="fas fa-arrow-circle-right" aria-hidden="true"></i></a>
             </div>
         </section>
-
-        <?php 
-            endwhile;
+        <?php
             endif;
+            wp_reset_postdata();
         ?>
         <section class="jumbotron-verse">
             <div class="text-wrapper">

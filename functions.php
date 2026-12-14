@@ -490,6 +490,8 @@ function hautakchurch_scripts() {
 	wp_enqueue_script('gliderjs', get_template_directory_uri() . '/js/glider.js', array(), _S_VERSION);
 	
 	if (is_front_page()) {
+		wp_enqueue_style( 'hautakchurch-events', get_template_directory_uri() . '/css/events-carousel.css', array( 'hautakchurch-style' ), filemtime( get_template_directory() . '/css/events-carousel.css' ) );
+		wp_enqueue_script( 'hautakchurch-events', get_template_directory_uri() . '/js/events-carousel.js', array(), filemtime( get_template_directory() . '/js/events-carousel.js' ), true );
 		wp_enqueue_script('mainjs', get_template_directory_uri() . '/js/main.js', array(), _S_VERSION, true);
 	} else {
 		wp_enqueue_script('navScrolledjs', get_template_directory_uri() . '/js/nav-scrolled.js', array(), _S_VERSION, true);
